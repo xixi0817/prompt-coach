@@ -2,7 +2,7 @@
 
 A single-page web app that reviews a prompt before you run it. It checks for sensitive data, recommends where the work should happen (Project, Chat, Temporary Chat, or not a chat task), scores the prompt on six dimensions, rewrites it, and suggests follow-up questions.
 
-**Live site:** https://xixi0817.github.io/prompt-coach/
+**Live site:** https://xixilin.dev/prompt-coach/
 
 ## How it works
 - **Offline rules (default):** everything runs in your browser. Nothing is sent anywhere.
