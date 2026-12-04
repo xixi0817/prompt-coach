@@ -651,15 +651,19 @@ var PromptCoach = (function () {
   // ---------- mode (Q2-Q4) detection ----------
   var DESIGN = /\b(design|plan|explain|help me (build|design|plan|understand)|outline|requirements|features for|template)\b/i;
   var RECUR = /\b(each|every) (night|day|week|month|hour|quarter|morning)\b|\b(nightly|daily|weekly|monthly|in real time|automatically)\b|\b\d{1,3}(,\d{3})+\b/i;
-  var PREDICT = /\b(predict|forecast|score|classify|flag|detect|identify|figure out which|likely to|churn)\b/i;
-  var AUTOMATE = /\b(every time|whenever|each time|after every|automatically|on every|for every (new )?\w+)\b/i;
+  // "score", "flag", "detect", and "identify" only count when they point at many records, so "score my essay" or "identify themes" stay chat tasks
+  var PREDICT = /\b(predict|forecast|classify|figure out which|likely to|churn|risk score|lead scor\w*|(score|flag|detect|identify) (which|whether|each|every|all|new|incoming|fraud\w*|suspicious|anomal\w*))\b/i;
+  var AUTOMATE = /\b(every time|whenever|each time|after every|automatically|on every|for every (new )?\w+|(route|forward|move|copy|rename) (every|each|all))\b/i;
+  // a fixed schedule plus an action ("every morning ... email") is automation too, unless the user wants help drafting the text
+  var SCHEDULE = /\b(each|every) (morning|night|evening|day|weekday|hour|week|month|quarter|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b(hourly|daily|nightly|weekly|monthly)\b|\bat \d{1,2}(:\d{2})? ?(am|pm)\b/i;
+  var DRAFTING = /\b(help me (write|draft)|draft|rewrite|brainstorm)\b/i;
   var AUTO_ACT = /\b(send|route|forward|move|e-?mail|notify|copy|rename|post)\b/i;
-  var PROJECT = /\b(each|every) (week|month|semester|quarter|class|session|time)\b|\b(weekly|monthly|all semester|ongoing|recurring|regularly|over the next \w+ weeks|for the next \w+ weeks|exam|study|course materials|brand voice|style guide|voice guide)\b/i;
+  var PROJECT = /\b(each|every) (week|month|semester|quarter|class|session|time)\b|\b(weekly|monthly|all semester|ongoing|recurring|regularly|over the next \w+ weeks|for the next \w+ weeks|exam|study|course materials|brand voice|style guide|voice guide|capstone|thesis)\b/i;
 
   function detectMode(text, dcheck) {
     var t = text;
     var predictive = PREDICT.test(t) && RECUR.test(t);
-    var automation = AUTOMATE.test(t) && AUTO_ACT.test(t);
+    var automation = AUTO_ACT.test(t) && (AUTOMATE.test(t) || (SCHEDULE.test(t) && !DRAFTING.test(t)));
     var design = DESIGN.test(t) && !/\b(summary|summaries)\b/i.test(t.match(DESIGN) ? "" : t);
     var q2 = (predictive || automation) && !/\bhelp me (design|plan|build)|\bdesign\b|\brequirements\b/i.test(t);
     var q3 = PROJECT.test(t);
